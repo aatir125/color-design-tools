@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colour Converter — HEX to RGB to HSL Converter (All Directions)</title>
+<meta name="description" content="Free colour converter: convert any colour between HEX, RGB and HSL in any direction, with copy buttons on every value.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Colour Design Tools</a>
+  <span>Free tools for designers &amp; developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All colour tools</a></p>
+  <h1>Colour Converter</h1>
+  <p class="lead">Convert a colour between HEX, RGB and HSL in any direction. Change any one value and the other two update instantly.</p>
+
+  <div class="card">
+    <label for="colorPicker">Pick a colour</label>
+    <input type="color" id="colorPicker" value="#3B82F6">
+    <label for="hexIn">HEX</label>
+    <input type="text" id="hexIn" value="#3B82F6" maxlength="7" spellcheck="false">
+    <div class="three-col">
+      <div>
+        <label for="rIn">Red (0–255)</label>
+        <input type="number" id="rIn" value="59" min="0" max="255">
+      </div>
+      <div>
+        <label for="gIn">Green (0–255)</label>
+        <input type="number" id="gIn" value="130" min="0" max="255">
+      </div>
+      <div>
+        <label for="bIn">Blue (0–255)</label>
+        <input type="number" id="bIn" value="246" min="0" max="255">
+      </div>
+    </div>
+    <div class="three-col">
+      <div>
+        <label for="hIn">Hue (0–360°)</label>
+        <input type="number" id="hIn" value="217" min="0" max="360">
+      </div>
+      <div>
+        <label for="sIn">Saturation (0–100%)</label>
+        <input type="number" id="sIn" value="91.2" min="0" max="100" step="0.1">
+      </div>
+      <div>
+        <label for="lIn">Lightness (0–100%)</label>
+        <input type="number" id="lIn" value="59.8" min="0" max="100" step="0.1">
+      </div>
+    </div>
+    <div class="preview" id="preview" style="background:#3B82F6"></div>
+    <div class="value-row"><span class="lbl">HEX</span><span class="val" id="hexOut">#3B82F6</span><button class="small" id="copyHex" type="button">Copy</button></div>
+    <div class="value-row"><span class="lbl">RGB</span><span class="val" id="rgbOut">rgb(59, 130, 246)</span><button class="small" id="copyRgb" type="button">Copy</button></div>
+    <div class="value-row"><span class="lbl">HSL</span><span class="val" id="hslOut">hsl(217, 91.2%, 59.8%)</span><button class="small" id="copyHsl" type="button">Copy</button></div>
+    <div class="value-row"><span class="lbl">CSS</span><span class="val" id="cssOut">#3B82F6</span><button class="small" id="copyCss" type="button">Copy</button></div>
+    <p class="copy-msg" id="copyMsg" aria-live="polite"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>All three formats describe the same colour:</p>
+  <ul>
+    <li><strong>HEX → RGB:</strong> split the six hex digits into three pairs and read each pair as a base-16 number. #3B82F6 becomes R = 0x3B = 59, G = 0x82 = 130, B = 0xF6 = 246.</li>
+    <li><strong>RGB → HEX:</strong> the reverse — write each 0–255 channel as two hex digits.</li>
+    <li><strong>RGB → HSL:</strong> hue is found from which channel is largest and how the other two compare; lightness is the average of the largest and smallest channels; saturation measures how far apart they are. Pure red (255, 0, 0) gives hue 0°, saturation 100%, lightness 50%.</li>
+    <li><strong>HSL → RGB:</strong> the hue picks a 60° segment of the colour wheel, and the chroma (from saturation and lightness) sets how strong each channel is.</li>
+  </ul>
+  <p>Because HSL rounds saturation and lightness to one decimal place, converting RGB → HSL → RGB can shift a channel by 1 — for example #3B82F6 round-trips to #3B83F6. That is normal rounding, not an error.</p>
+
+  <h2>Worked example</h2>
+  <div class="example">
+    <p><strong>Start:</strong> <code>#FF0000</code> — pure red.</p>
+    <p><strong>→ RGB:</strong> FF = 15×16 + 15 = 255, 00 = 0, 00 = 0, so rgb(255, 0, 0).</p>
+    <p><strong>→ HSL:</strong> the largest channel is red and the smallest is 0, so lightness = (255 + 0) ÷ 2 ÷ 255 = 50%, saturation = 100%, and hue = 0° (red sits at 0° on the wheel). Result: hsl(0, 100%, 50%).</p>
+    <p><strong>→ back to HEX:</strong> hsl(0, 100%, 50%) converts back to rgb(255, 0, 0), which is <code>#FF0000</code> again. Type <code>#FF0000</code> above and check all three rows.</p>
+  </div>
+
+  <h2 class="faq">Frequently asked questions</h2>
+  <h3>Which format should I use in CSS?</h3>
+  <p>HEX is the most common and the shortest. Use RGB when you need an alpha channel (rgba) for transparency, and HSL when you want to adjust lightness or saturation in your head — for example, darkening a colour by lowering its lightness by 10%.</p>
+  <h3>Why do my converted values differ by 1 sometimes?</h3>
+  <p>HSL stores saturation and lightness as percentages with limited precision. Rounding them to one decimal place can move an RGB channel by 1 when you convert back. The difference is invisible to the eye.</p>
+  <h3>What does hue 0–360 mean?</h3>
+  <p>Hue is an angle around the colour wheel: 0° is red, 60° yellow, 120° green, 180° cyan, 240° blue, 300° magenta, and 360° is red again.</p>
+  <h3>Can I convert a colour with transparency?</h3>
+  <p>This converter handles solid colours only. For transparency, use the RGBA or HSLA form in CSS — for example, rgba(59, 130, 246, 0.5) is #3B82F6 at 50% opacity.</p>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all colour tools</a> · Colour Design Tools — everything runs in your browser; nothing you enter leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var T = window.ColorTools;
+  var picker = document.getElementById('colorPicker');
+  var hexIn = document.getElementById('hexIn');
+  var rIn = document.getElementById('rIn'), gIn = document.getElementById('gIn'), bIn = document.getElementById('bIn');
+  var hIn = document.getElementById('hIn'), sIn = document.getElementById('sIn'), lIn = document.getElementById('lIn');
+  var preview = document.getElementById('preview');
+  var copyMsg = document.getElementById('copyMsg');
+
+  function show(hex) {
+    var rgb = T.hexToRgb(hex), hsl = T.hexToHsl(hex);
+    picker.value = hex;
+    hexIn.value = hex;
+    rIn.value = rgb.r; gIn.value = rgb.g; bIn.value = rgb.b;
+    hIn.value = hsl.h; sIn.value = hsl.s; lIn.value = hsl.l;
+    preview.style.background = hex;
+    document.getElementById('hexOut').textContent = hex;
+    document.getElementById('rgbOut').textContent = 'rgb(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')';
+    document.getElementById('hslOut').textContent = 'hsl(' + hsl.h + ', ' + hsl.s + '%, ' + hsl.l + '%)';
+    document.getElementById('cssOut').textContent = hex;
+  }
+
+  function copyText(id, label) {
+    var text = document.getElementById(id).textContent;
+    function done() { copyMsg.textContent = label + ' copied: ' + text; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { copyMsg.textContent = 'Copy failed — select the value and copy it manually.'; });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { copyMsg.textContent = 'Copy failed — select the value and copy it manually.'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  picker.addEventListener('input', function () { show(picker.value.toUpperCase()); });
+  hexIn.addEventListener('input', function () {
+    var hex = T.normalizeHex(hexIn.value);
+    if (hex) show(hex);
+  });
+  [rIn, gIn, bIn].forEach(function (el) {
+    el.addEventListener('input', function () {
+      show(T.rgbToHex(Number(rIn.value) || 0, Number(gIn.value) || 0, Number(bIn.value) || 0));
+    });
+  });
+  [hIn, sIn, lIn].forEach(function (el) {
+    el.addEventListener('input', function () {
+      show(T.hslToHex(Number(hIn.value) || 0, Number(sIn.value) || 0, Number(lIn.value) || 0));
+    });
+  });
+  document.getElementById('copyHex').addEventListener('click', function () { copyText('hexOut', 'HEX'); });
+  document.getElementById('copyRgb').addEventListener('click', function () { copyText('rgbOut', 'RGB'); });
+  document.getElementById('copyHsl').addEventListener('click', function () { copyText('hslOut', 'HSL'); });
+  document.getElementById('copyCss').addEventListener('click', function () { copyText('cssOut', 'CSS colour'); });
+
+  show('#3B82F6');
+})();
+</script>
+</body>
+</html>

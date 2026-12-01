@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colour Name Finder — Nearest CSS Colour Name &amp; Tailwind Colour</title>
+<meta name="description" content="Free colour name finder: enter any colour and find the nearest CSS named colour and the nearest Tailwind palette colour, with their HEX values.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Colour Design Tools</a>
+  <span>Free tools for designers &amp; developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All colour tools</a></p>
+  <h1>Colour Name Finder</h1>
+  <p class="lead">You have a colour but not its name. Enter any HEX colour and find the closest named colour from the official CSS list — plus the closest colour in the Tailwind CSS palette, so you can use it straight in a Tailwind project.</p>
+
+  <div class="card">
+    <label for="colorPicker">Pick a colour</label>
+    <input type="color" id="colorPicker" value="#FF6347">
+    <label for="hexIn">Or type a HEX colour</label>
+    <input type="text" id="hexIn" value="#FF6347" maxlength="7" spellcheck="false">
+    <button id="findBtn" type="button">Find colour names</button>
+    <div class="preview" id="preview" style="background:#FF6347"></div>
+    <div class="result show" id="result">
+      <h2 style="margin-top:0">Nearest CSS named colour</h2>
+      <div class="value-row"><span class="lbl">Name</span><span class="val" id="cssName">tomato</span><button class="small" id="copyCssName" type="button">Copy</button></div>
+      <div class="value-row"><span class="lbl">HEX</span><span class="val" id="cssHex">#FF6347</span><button class="small" id="copyCssHex" type="button">Copy</button></div>
+      <p class="hint" id="cssDist">Distance 0 — an exact match.</p>
+      <h2>Nearest Tailwind colour</h2>
+      <div class="value-row"><span class="lbl">Name</span><span class="val" id="twName">red-500</span><button class="small" id="copyTwName" type="button">Copy</button></div>
+      <div class="value-row"><span class="lbl">HEX</span><span class="val" id="twHex">#EF4444</span><button class="small" id="copyTwHex" type="button">Copy</button></div>
+      <p class="hint" id="twDist"></p>
+      <h2>Next closest CSS names</h2>
+      <table>
+        <tr><th>Name</th><th>HEX</th><th class="num">Distance</th></tr>
+        <tbody id="top3"></tbody>
+      </table>
+    </div>
+    <p class="copy-msg" id="copyMsg" aria-live="polite"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>The finder compares your colour against two lists, using the straight-line (Euclidean) distance between colours in RGB space:</p>
+  <div class="example"><code>distance = √((R1 − R2)² + (G1 − G2)² + (B1 − B2)²)</code></div>
+  <p>The closest colour is the one with the smallest distance. A distance of 0 means an exact match. The two lists used are:</p>
+  <ul>
+    <li><strong>CSS named colours</strong> — the 148 standard colour names from the CSS Color Module (Level 4), the same names browsers understand, such as <code>tomato</code>, <code>rebeccapurple</code> and <code>cornflowerblue</code>. Note that <code>aqua</code> and <code>cyan</code> are the same colour (#00FFFF), as are <code>fuchsia</code> and <code>magenta</code> (#FF00FF).</li>
+    <li><strong>Tailwind CSS palette</strong> — the Tailwind v3 default palette: 22 hues (slate, gray, zinc, neutral, stone, red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky, blue, indigo, violet, purple, fuchsia, pink, rose) at shades 50–950, 242 colours in total. Names look like <code>red-500</code> or <code>sky-200</code>.</li>
+  </ul>
+  <p>RGB distance is a simple, honest measure, but it is not perfect: two colours with the same RGB distance can look more or less different to the human eye. For naming purposes it works well — exact and near-exact matches are always right.</p>
+
+  <h2>Worked example</h2>
+  <div class="example">
+    <p><strong>Your colour:</strong> <code>#FF6347</code>.</p>
+    <p><strong>CSS name:</strong> <code>tomato</code> — its HEX is exactly <code>#FF6347</code>, so the distance is 0, an exact match.</p>
+    <p><strong>Tailwind:</strong> the nearest Tailwind colour is <code>red-500</code> (<code>#EF4444</code>). The distance is √((255−239)² + (99−68)² + (71−68)²) = √(256 + 961 + 9) = √1226 ≈ 35. Try <code>#EF4444</code> above and you will get an exact Tailwind match: <code>red-500</code>, distance 0.</p>
+  </div>
+
+  <h2 class="faq">Frequently asked questions</h2>
+  <h3>Why does my colour have no exact name?</h3>
+  <p>There are only 148 CSS named colours but over 16 million possible RGB colours, so most colours fall between names. The finder gives you the closest one — if the distance is small (under about 20), the name is a very good description of your colour.</p>
+  <h3>What does the distance number mean?</h3>
+  <p>It is the straight-line distance between two colours in RGB space, from 0 (identical) to about 442 (black vs white). Under 10 is almost the same colour; 10–30 is close; over 60 is visibly different.</p>
+  <h3>How do I use the Tailwind name?</h3>
+  <p>In Tailwind CSS, <code>red-500</code> becomes classes like <code>bg-red-500</code> for a background, <code>text-red-500</code> for text, or <code>border-red-500</code> for a border.</p>
+  <h3>Why are there two grey spellings, gray and grey?</h3>
+  <p>CSS accepts both: <code>gray</code> and <code>grey</code> are the same colour (#808080), and so are <code>darkgray</code>/<code>darkgrey</code> and the other grey variants. The finder may return either spelling.</p>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all colour tools</a> · Colour Design Tools — everything runs in your browser; nothing you enter leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var T = window.ColorTools;
+  var picker = document.getElementById('colorPicker');
+  var hexIn = document.getElementById('hexIn');
+  var preview = document.getElementById('preview');
+  var copyMsg = document.getElementById('copyMsg');
+
+  function copyText(text, label) {
+    function done() { copyMsg.textContent = label + ' copied: ' + text; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { copyMsg.textContent = 'Copy failed — select the value and copy it manually.'; });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { copyMsg.textContent = 'Copy failed — select the value and copy it manually.'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function find() {
+    var hex = T.normalizeHex(hexIn.value);
+    if (!hex) return;
+    preview.style.background = hex;
+    picker.value = hex;
+    var named = T.nearestNamedColor(hex);
+    var tw = T.nearestTailwindColor(hex);
+    var top3 = T.nearestNamedColors(hex, 3);
+    document.getElementById('cssName').textContent = named.name;
+    document.getElementById('cssHex').textContent = named.hex;
+    document.getElementById('cssDist').textContent = named.distance === 0
+      ? 'Distance 0 — an exact match.'
+      : 'Distance ' + named.distance + ' from your colour (0 = exact match).';
+    document.getElementById('twName').textContent = tw.name;
+    document.getElementById('twHex').textContent = tw.hex;
+    document.getElementById('twDist').textContent = tw.distance === 0
+      ? 'Distance 0 — an exact match. Use it as bg-' + tw.name + ', text-' + tw.name + ', etc.'
+      : 'Distance ' + tw.distance + ' from your colour (0 = exact match). Use it as bg-' + tw.name + ', text-' + tw.name + ', etc.';
+    var tbody = document.getElementById('top3');
+    tbody.innerHTML = '';
+    top3.forEach(function (c) {
+      var tr = document.createElement('tr');
+      var td1 = document.createElement('td'); td1.textContent = c.name;
+      var td2 = document.createElement('td'); td2.textContent = c.hex;
+      var td3 = document.createElement('td'); td3.className = 'num'; td3.textContent = c.distance;
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      tbody.appendChild(tr);
+    });
+  }
+
+  picker.addEventListener('input', function () { hexIn.value = picker.value.toUpperCase(); find(); });
+  hexIn.addEventListener('input', find);
+  document.getElementById('findBtn').addEventListener('click', find);
+  document.getElementById('copyCssName').addEventListener('click', function () { copyText(document.getElementById('cssName').textContent, 'CSS name'); });
+  document.getElementById('copyCssHex').addEventListener('click', function () { copyText(document.getElementById('cssHex').textContent, 'CSS HEX'); });
+  document.getElementById('copyTwName').addEventListener('click', function () { copyText(document.getElementById('twName').textContent, 'Tailwind name'); });
+  document.getElementById('copyTwHex').addEventListener('click', function () { copyText(document.getElementById('twHex').textContent, 'Tailwind HEX'); });
+
+  find();
+})();
+</script>
+</body>
+</html>

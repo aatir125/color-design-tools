@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palette Generator — Complementary, Analogous, Triadic &amp; Monochrome Colour Palettes</title>
+<meta name="description" content="Free palette generator: build complementary, analogous, triadic, monochrome or random 5-colour palettes from one base colour. Lock colours, copy all, export as CSS variables.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Colour Design Tools</a>
+  <span>Free tools for designers &amp; developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All colour tools</a></p>
+  <h1>Palette Generator</h1>
+  <p class="lead">Start with one colour and get a five-colour palette that works together. Lock any colour you like, then regenerate the rest — and export the result as CSS variables.</p>
+
+  <div class="card">
+    <div class="two-col">
+      <div>
+        <label for="basePicker">Base colour</label>
+        <input type="color" id="basePicker" value="#6D28D9">
+      </div>
+      <div>
+        <label for="baseHex">Base HEX</label>
+        <input type="text" id="baseHex" value="#6D28D9" maxlength="7" spellcheck="false">
+      </div>
+    </div>
+    <label for="typeSelect">Palette type</label>
+    <select id="typeSelect">
+      <option value="complementary">Complementary — base + its opposite on the wheel</option>
+      <option value="analogous">Analogous — base + its neighbours on the wheel</option>
+      <option value="triadic">Triadic — three colours evenly spaced on the wheel</option>
+      <option value="monochrome">Monochrome — one hue, five lightness levels</option>
+      <option value="random">Random — five fresh colours</option>
+    </select>
+    <div class="btn-row">
+      <button id="generateBtn" type="button">Generate palette</button>
+      <button id="copyAllBtn" type="button" class="secondary">Copy all HEX codes</button>
+    </div>
+    <div class="palette" id="palette"></div>
+    <p class="hint">Tap a colour block to copy its HEX code. Tick “Lock” under a colour to keep it when you generate again.</p>
+    <p class="copy-msg" id="copyMsg" aria-live="polite"></p>
+    <label for="cssOut">Export as CSS variables</label>
+    <textarea id="cssOut" class="output" readonly></textarea>
+    <button id="copyCssBtn" type="button" class="secondary">Copy CSS variables</button>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Every harmony below is built from the base colour's hue — its position on the 360° colour wheel — while saturation and lightness are adjusted to give five usable colours:</p>
+  <ul>
+    <li><strong>Complementary:</strong> the base colour plus the colour 180° opposite it, plus darker and lighter versions of both.</li>
+    <li><strong>Analogous:</strong> the base colour plus the colours 30° and 60° either side of it — colours that sit next to each other and blend calmly.</li>
+    <li><strong>Triadic:</strong> the base colour plus the colours 120° and 240° away — three hues evenly spaced around the wheel, giving strong contrast without clashing.</li>
+    <li><strong>Monochrome:</strong> the same hue at five lightness levels, from dark to light.</li>
+    <li><strong>Random:</strong> five colours with random hues, at medium-to-high saturation and comfortable lightness.</li>
+  </ul>
+
+  <h2>Worked example</h2>
+  <div class="example">
+    <p><strong>Base colour:</strong> <code>#FF0000</code> (pure red, hue 0°), <strong>type:</strong> complementary.</p>
+    <p>The opposite of red on the wheel is 0° + 180° = 180°, which is cyan, <code>#00FFFF</code>. The generated palette is <code>#FF0000</code>, <code>#00FFFF</code>, plus darker and lighter versions of each — red and cyan give the strongest possible two-colour contrast. Set the base to <code>#FF0000</code> and choose “Complementary” above to see it.</p>
+  </div>
+
+  <h2 class="faq">Frequently asked questions</h2>
+  <h3>How many colours should a palette have?</h3>
+  <p>Five is a practical size: one main colour, one or two supporting colours, and one or two accents. Most brand and website palettes use three to five colours; more than that usually looks messy.</p>
+  <h3>What does locking a colour do?</h3>
+  <p>A locked colour stays exactly as it is when you press “Generate palette” again. This is how you keep a colour you love — for example your brand colour — while re-rolling the colours around it.</p>
+  <h3>Which harmony is safest for beginners?</h3>
+  <p>Analogous or monochrome. Neighbouring hues and single-hue palettes almost always look good together, while complementary and triadic palettes need more care with proportions — use one colour for most of the design and the other as a small accent.</p>
+  <h3>How do I use the CSS variables?</h3>
+  <p>Paste the exported block into your stylesheet, then use the colours as <code>var(--color-1)</code> through <code>var(--color-5)</code> anywhere in your CSS.</p>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all colour tools</a> · Colour Design Tools — everything runs in your browser; nothing you enter leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var T = window.ColorTools;
+  var basePicker = document.getElementById('basePicker');
+  var baseHex = document.getElementById('baseHex');
+  var typeSelect = document.getElementById('typeSelect');
+  var paletteEl = document.getElementById('palette');
+  var cssOut = document.getElementById('cssOut');
+  var copyMsg = document.getElementById('copyMsg');
+  var current = [];
+  var locked = [false, false, false, false, false];
+
+  function copyText(text, label) {
+    function done() { copyMsg.textContent = label + ' copied.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { copyMsg.textContent = 'Copy failed — select the text and copy it manually.'; });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { copyMsg.textContent = 'Copy failed — select the text and copy it manually.'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function render() {
+    paletteEl.innerHTML = '';
+    current.forEach(function (hex, i) {
+      var col = document.createElement('div');
+      col.className = 'palette-col';
+      var block = document.createElement('div');
+      block.className = 'block';
+      block.style.background = hex;
+      block.title = 'Copy ' + hex;
+      block.addEventListener('click', function () { copyText(hex, hex); });
+      var label = document.createElement('div');
+      label.className = 'hex';
+      label.textContent = hex;
+      var lock = document.createElement('label');
+      lock.className = 'lock';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = locked[i];
+      cb.addEventListener('change', function () { locked[i] = cb.checked; });
+      lock.appendChild(cb);
+      lock.appendChild(document.createTextNode(' Lock'));
+      col.appendChild(block);
+      col.appendChild(label);
+      col.appendChild(lock);
+      paletteEl.appendChild(col);
+    });
+    var lines = current.map(function (hex, i) { return '  --color-' + (i + 1) + ': ' + hex + ';'; });
+    cssOut.value = ':root {\n' + lines.join('\n') + '\n}';
+  }
+
+  function generate() {
+    var base = T.normalizeHex(baseHex.value) || '#6D28D9';
+    var fresh = T.generatePalette(base, typeSelect.value);
+    if (!fresh) return;
+    current = fresh.map(function (hex, i) { return locked[i] && current[i] ? current[i] : hex; });
+    render();
+  }
+
+  basePicker.addEventListener('input', function () { baseHex.value = basePicker.value.toUpperCase(); generate(); });
+  baseHex.addEventListener('input', function () {
+    var hex = T.normalizeHex(baseHex.value);
+    if (hex) { basePicker.value = hex; generate(); }
+  });
+  typeSelect.addEventListener('change', generate);
+  document.getElementById('generateBtn').addEventListener('click', generate);
+  document.getElementById('copyAllBtn').addEventListener('click', function () { copyText(current.join(', '), 'All 5 HEX codes'); });
+  document.getElementById('copyCssBtn').addEventListener('click', function () { copyText(cssOut.value, 'CSS variables'); });
+
+  generate();
+})();
+</script>
+</body>
+</html>

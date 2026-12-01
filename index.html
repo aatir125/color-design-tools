@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Colour Design Tools — Picker, Palettes, Gradients, Contrast Checker &amp; Converter</title>
+<meta name="description" content="Six free colour tools for designers and developers: colour picker, palette generator, gradient generator, WCAG contrast checker, colour converter and colour-name finder. No sign-up, no ads, runs in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Colour Design Tools</a>
+  <span>Free tools for designers &amp; developers — no sign-up needed</span>
+</header>
+<main>
+  <h1>Free colour tools, made simple</h1>
+  <p class="lead">Six free tools for picking, matching and checking colours in your designs and code. Pick one — everything runs in your browser, nothing you enter is sent anywhere.</p>
+  <div class="grid">
+    <a class="tool-card" href="color-picker.html">
+      <h2>🎨 Colour Picker</h2>
+      <p>Pick any colour and see its HEX, RGB, HSL and CMYK values, with one-click copy and preset swatches.</p>
+    </a>
+    <a class="tool-card" href="palette-generator.html">
+      <h2>🖼️ Palette Generator</h2>
+      <p>Build complementary, analogous, triadic, monochrome or random 5-colour palettes from one base colour — lock colours and export CSS variables.</p>
+    </a>
+    <a class="tool-card" href="gradient-generator.html">
+      <h2>🌈 Gradient Generator</h2>
+      <p>Design a linear gradient with two or more colour stops and any angle, preview it live and copy the CSS.</p>
+    </a>
+    <a class="tool-card" href="contrast-checker.html">
+      <h2>◐ Contrast Checker</h2>
+      <p>Check any foreground and background colour pair against WCAG 2.1 — exact contrast ratio plus AA and AAA pass/fail for normal and large text.</p>
+    </a>
+    <a class="tool-card" href="color-converter.html">
+      <h2>🔁 Colour Converter</h2>
+      <p>Convert colours between HEX, RGB and HSL in any direction, with copy buttons on every value.</p>
+    </a>
+    <a class="tool-card" href="color-name-finder.html">
+      <h2>🏷️ Colour Name Finder</h2>
+      <p>Find the nearest CSS named colour and the nearest Tailwind palette colour for any colour you enter.</p>
+    </a>
+  </div>
+  <h2>Why free?</h2>
+  <p>These tools are hosted free on GitHub Pages. No account, no email, no tracking — just answers. Every conversion and check uses standard, published formulas: the WCAG 2.1 contrast formula, the standard RGB↔HSL maths, and the official CSS and Tailwind colour lists.</p>
+  <h2>How the tools work</h2>
+  <p>All six tools run entirely in your browser with plain JavaScript. The shared maths (conversions, contrast, palettes, nearest-colour matching) lives in one file, <span class="mono">tools.js</span>, and is covered by automated tests — 56 checks covering known values such as red (#FF0000 → RGB 255, 0, 0 and HSL 0, 100%, 50%) and the black-on-white contrast ratio of 21:1.</p>
+</main>
+<footer>
+  <p>Colour Design Tools — for designers and developers. Everything runs in your browser; nothing you enter leaves your device.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradient Generator — Linear Gradients with Live Preview &amp; CSS Output</title>
+<meta name="description" content="Free gradient generator: build a linear gradient with two or more colour stops and any angle, preview it live, and copy the ready-to-use CSS.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Colour Design Tools</a>
+  <span>Free tools for designers &amp; developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All colour tools</a></p>
+  <h1>Gradient Generator</h1>
+  <p class="lead">Build a smooth linear gradient: pick your colours, set where each one sits, choose the angle, and copy the CSS straight into your project.</p>
+
+  <div class="card">
+    <div id="stops"></div>
+    <div class="btn-row">
+      <button id="addStopBtn" type="button" class="secondary">+ Add colour stop</button>
+      <button id="removeStopBtn" type="button" class="secondary">− Remove last stop</button>
+    </div>
+    <label for="angleInput">Angle (degrees)</label>
+    <input type="number" id="angleInput" value="90" min="0" max="360" step="1">
+    <p class="hint">0° runs bottom to top, 90° runs left to right, 180° runs top to bottom, 270° runs right to left.</p>
+    <label for="directionSelect">Or pick a direction</label>
+    <select id="directionSelect">
+      <option value="90">Left to right (90°)</option>
+      <option value="180">Top to bottom (180°)</option>
+      <option value="0">Bottom to top (0°)</option>
+      <option value="270">Right to left (270°)</option>
+      <option value="45">Diagonal ↘ (45°)</option>
+      <option value="135">Diagonal ↙ (135°)</option>
+      <option value="225">Diagonal ↖ (225°)</option>
+      <option value="315">Diagonal ↗ (315°)</option>
+    </select>
+    <div class="gradient-preview" id="preview"></div>
+    <label for="cssOut">CSS output</label>
+    <textarea id="cssOut" class="output" readonly></textarea>
+    <button id="copyBtn" type="button">Copy CSS</button>
+    <p class="copy-msg" id="copyMsg" aria-live="polite"></p>
+  </div>
+
+  <h2>How it works</h2>
+  <p>A linear gradient blends smoothly between colour stops along a straight line. Each stop has a colour and a position (0–100% along the line). The browser fills the space between two stops with a smooth blend of the two colours. The CSS this tool produces looks like this:</p>
+  <div class="example"><code>background: linear-gradient(90deg, #FF0000 0%, #0000FF 100%);</code></div>
+  <p>The first number is the angle in degrees, then each stop is written as its colour followed by its position. Add a middle stop and the gradient passes through that colour on its way from the first to the last.</p>
+
+  <h2>Worked example</h2>
+  <div class="example">
+    <p><strong>Stops:</strong> <code>#FF0000</code> at 0%, <code>#FFD700</code> (gold) at 50%, <code>#0000FF</code> at 100%. <strong>Angle:</strong> 90° (left to right).</p>
+    <p><strong>CSS:</strong> <code>linear-gradient(90deg, #FF0000 0%, #FFD700 50%, #0000FF 100%)</code></p>
+    <p>The left edge is pure red, the middle is gold, and the right edge is pure blue. Halfway between red and gold (at 25%) the colour is a blend — orange, around <code>#FF6C00</code> (red 255, green 108, blue 0). Set the three stops above to these values and the preview will show the same sunset-to-sea blend.</p>
+  </div>
+
+  <h2 class="faq">Frequently asked questions</h2>
+  <h3>How many colour stops can I use?</h3>
+  <p>This tool supports two to five stops. Two stops give the cleanest, smoothest blend; three or more let the gradient pass through extra colours. More than five usually looks busy.</p>
+  <h3>What do the angle numbers mean?</h3>
+  <p>0° points up, 90° points right, 180° points down and 270° points left — the gradient flows in that direction. 45° is a diagonal from top-left to bottom-right.</p>
+  <h3>Why does my gradient look banded instead of smooth?</h3>
+  <p>That is usually the screen, not the gradient: most screens show 256 levels per channel, and a long, slow blend across a large area can show faint steps. Adding a middle stop close to one of the ends, or using colours that are closer together, usually hides it.</p>
+  <h3>Can I use this gradient in any browser?</h3>
+  <p>Yes. <code>linear-gradient()</code> is supported by all modern browsers, including Chrome, Firefox, Safari and Edge, with no prefix needed.</p>
+  <h3>What is the difference between a gradient and a solid colour?</h3>
+  <p>A solid colour is one value everywhere; a gradient is a blend that changes across the element. In CSS both are used the same way, as a <code>background</code> value.</p>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all colour tools</a> · Colour Design Tools — everything runs in your browser; nothing you enter leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var T = window.ColorTools;
+  var stopsEl = document.getElementById('stops');
+  var angleInput = document.getElementById('angleInput');
+  var directionSelect = document.getElementById('directionSelect');
+  var preview = document.getElementById('preview');
+  var cssOut = document.getElementById('cssOut');
+  var copyMsg = document.getElementById('copyMsg');
+  var stops = [
+    { color: '#6D28D9', position: 0 },
+    { color: '#EC4899', position: 100 }
+  ];
+  var DEFAULTS = ['#6D28D9', '#EC4899', '#F59E0B', '#22C55E', '#0EA5E9'];
+
+  function update() {
+    var css = T.gradientCss(stops, Number(angleInput.value) || 90);
+    preview.style.background = css;
+    cssOut.value = 'background: ' + css + ';';
+  }
+
+  function renderStops() {
+    stopsEl.innerHTML = '';
+    stops.forEach(function (stop, i) {
+      var row = document.createElement('div');
+      row.className = 'stop-row';
+      var colWrap = document.createElement('div');
+      var colLabel = document.createElement('label');
+      colLabel.textContent = 'Stop ' + (i + 1) + ' colour';
+      var col = document.createElement('input');
+      col.type = 'color';
+      col.value = stop.color;
+      col.addEventListener('input', function () { stops[i].color = col.value.toUpperCase(); update(); });
+      colWrap.appendChild(colLabel);
+      colWrap.appendChild(col);
+      var posWrap = document.createElement('div');
+      var posLabel = document.createElement('label');
+      posLabel.textContent = 'Position %';
+      var pos = document.createElement('input');
+      pos.type = 'number';
+      pos.min = '0'; pos.max = '100'; pos.value = stop.position;
+      pos.addEventListener('input', function () {
+        var v = Math.max(0, Math.min(100, Number(pos.value) || 0));
+        stops[i].position = v;
+        update();
+      });
+      posWrap.appendChild(posLabel);
+      posWrap.appendChild(pos);
+      row.appendChild(colWrap);
+      row.appendChild(posWrap);
+      stopsEl.appendChild(row);
+    });
+    update();
+  }
+
+  document.getElementById('addStopBtn').addEventListener('click', function () {
+    if (stops.length >= 5) { copyMsg.textContent = 'Maximum 5 stops.'; return; }
+    copyMsg.textContent = '';
+    var n = stops.length;
+    stops.push({ color: DEFAULTS[n] || '#000000', position: Math.round(100 * n / (n + 1)) });
+    stops[stops.length - 1].position = Math.min(100, Math.round(100 * (stops.length - 1) / stops.length));
+    // space stops evenly
+    stops.forEach(function (s, i) { s.position = Math.round(i * 100 / (stops.length - 1)); });
+    renderStops();
+  });
+  document.getElementById('removeStopBtn').addEventListener('click', function () {
+    if (stops.length <= 2) { copyMsg.textContent = 'A gradient needs at least 2 stops.'; return; }
+    copyMsg.textContent = '';
+    stops.pop();
+    stops.forEach(function (s, i) { s.position = Math.round(i * 100 / (stops.length - 1)); });
+    renderStops();
+  });
+  angleInput.addEventListener('input', function () {
+    directionSelect.value = String(Number(angleInput.value) || 90);
+    update();
+  });
+  directionSelect.addEventListener('change', function () {
+    angleInput.value = directionSelect.value;
+    update();
+  });
+  document.getElementById('copyBtn').addEventListener('click', function () {
+    function done() { copyMsg.textContent = 'CSS copied.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cssOut.value).then(done, function () { copyMsg.textContent = 'Copy failed — select the CSS and copy it manually.'; });
+    } else {
+      cssOut.select();
+      try { document.execCommand('copy'); done(); } catch (e) { copyMsg.textContent = 'Copy failed — select the CSS and copy it manually.'; }
+    }
+  });
+
+  renderStops();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colour Picker — HEX, RGB, HSL &amp; CMYK Values with Copy Buttons</title>
+<meta name="description" content="Free colour picker: pick any colour and get its HEX, RGB, HSL and CMYK values instantly, with one-click copy buttons and preset swatches.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Colour Design Tools</a>
+  <span>Free tools for designers &amp; developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All colour tools</a></p>
+  <h1>Colour Picker</h1>
+  <p class="lead">Pick a colour and see it in every format you need — HEX, RGB, HSL and CMYK — ready to copy into your design or code.</p>
+
+  <div class="card">
+    <label for="picker">Pick a colour</label>
+    <input type="color" id="picker" value="#6D28D9">
+    <label for="hexInput">Or type a HEX colour</label>
+    <input type="text" id="hexInput" value="#6D28D9" maxlength="7" spellcheck="false">
+    <p class="hint">Accepts 6-digit HEX like #6D28D9, or 3-digit shorthand like #F00.</p>
+    <div class="preview" id="preview" style="background:#6D28D9"></div>
+    <div class="value-row"><span class="lbl">HEX</span><span class="val" id="hexVal">#6D28D9</span><button class="small" id="copyHex" type="button">Copy</button></div>
+    <div class="value-row"><span class="lbl">RGB</span><span class="val" id="rgbVal">rgb(109, 40, 217)</span><button class="small" id="copyRgb" type="button">Copy</button></div>
+    <div class="value-row"><span class="lbl">HSL</span><span class="val" id="hslVal">hsl(263, 70%, 50.4%)</span><button class="small" id="copyHsl" type="button">Copy</button></div>
+    <div class="value-row"><span class="lbl">CMYK</span><span class="val" id="cmykVal">cmyk(50%, 82%, 0%, 15%)</span><button class="small" id="copyCmyk" type="button">Copy</button></div>
+    <p class="copy-msg" id="copyMsg" aria-live="polite"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Preset swatches</h2>
+    <p>Tap a swatch to load it into the picker.</p>
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+  <h2>How it works</h2>
+  <p>Every colour on screen is stored as red, green and blue (RGB) values from 0 to 255. The picker converts that single RGB value into the other formats:</p>
+  <ul>
+    <li><strong>HEX</strong> — the same RGB numbers written as two hexadecimal digits each, e.g. rgb(255, 0, 0) is #FF0000.</li>
+    <li><strong>HSL</strong> — hue (0–360° around the colour wheel), saturation (0–100%) and lightness (0–100%). Hue 0 is red, 120 is green, 240 is blue.</li>
+    <li><strong>CMYK</strong> — the print format: cyan, magenta, yellow and black ink percentages. It is calculated from RGB with K = 1 − max(R, G, B), then C = (1 − R − K) ÷ (1 − K), and the same for M and Y.</li>
+  </ul>
+
+  <h2>Worked example</h2>
+  <div class="example">
+    <p><strong>Colour:</strong> pure red, <code>#FF0000</code></p>
+    <p><strong>RGB:</strong> rgb(255, 0, 0) — full red, no green, no blue.</p>
+    <p><strong>HSL:</strong> hsl(0, 100%, 50%) — hue 0° (red), fully saturated, halfway between black and white.</p>
+    <p><strong>CMYK:</strong> cmyk(0%, 100%, 100%, 0%) — no cyan, full magenta and yellow ink, no black. Try typing <code>#FF0000</code> above and you will see exactly these numbers.</p>
+  </div>
+
+  <h2 class="faq">Frequently asked questions</h2>
+  <h3>What is the difference between HEX and RGB?</h3>
+  <p>Nothing in meaning — they are two ways of writing the same three numbers. #FF0000 and rgb(255, 0, 0) describe exactly the same colour. HEX is shorter and is what CSS uses most; RGB is easier to read.</p>
+  <h3>Why does the same colour look different in print?</h3>
+  <p>Screens mix light (RGB) and printers mix ink (CMYK). CMYK cannot reproduce the brightest screen colours, so a vivid screen blue often prints duller. The CMYK value shown here is the standard mathematical conversion, a good starting point for print work.</p>
+  <h3>What is HSL good for?</h3>
+  <p>HSL matches how people think about colour: pick a hue, then adjust how vivid (saturation) and how light it is. It is the easiest format for making a colour lighter, darker or less vivid without changing its basic hue.</p>
+  <h3>Can I use a 3-digit HEX code?</h3>
+  <p>Yes. #F00 is shorthand for #FF0000 — each digit is doubled. The picker accepts both and always shows the full 6-digit form.</p>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all colour tools</a> · Colour Design Tools — everything runs in your browser; nothing you enter leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var T = window.ColorTools;
+  var picker = document.getElementById('picker');
+  var hexInput = document.getElementById('hexInput');
+  var preview = document.getElementById('preview');
+  var copyMsg = document.getElementById('copyMsg');
+  var PRESETS = ['#000000', '#FFFFFF', '#FF0000', '#FF7F00', '#FFD700', '#008000', '#00BFFF', '#0000FF', '#6D28D9', '#FF69B4', '#8B4513', '#808080'];
+
+  function show(hex) {
+    var rgb = T.hexToRgb(hex), hsl = T.hexToHsl(hex), cmyk = T.hexToCmyk(hex);
+    preview.style.background = hex;
+    document.getElementById('hexVal').textContent = hex;
+    document.getElementById('rgbVal').textContent = 'rgb(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')';
+    document.getElementById('hslVal').textContent = 'hsl(' + hsl.h + ', ' + hsl.s + '%, ' + hsl.l + '%)';
+    document.getElementById('cmykVal').textContent = 'cmyk(' + cmyk.c + '%, ' + cmyk.m + '%, ' + cmyk.y + '%, ' + cmyk.k + '%)';
+    picker.value = hex;
+    hexInput.value = hex;
+  }
+
+  function copyText(text, label) {
+    function done() { copyMsg.textContent = label + ' copied: ' + text; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { copyMsg.textContent = 'Copy failed — select the value and copy it manually.'; });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { copyMsg.textContent = 'Copy failed — select the value and copy it manually.'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  picker.addEventListener('input', function () { show(picker.value.toUpperCase()); });
+  hexInput.addEventListener('input', function () {
+    var hex = T.normalizeHex(hexInput.value);
+    if (hex) show(hex);
+  });
+  document.getElementById('copyHex').addEventListener('click', function () { copyText(document.getElementById('hexVal').textContent, 'HEX'); });
+  document.getElementById('copyRgb').addEventListener('click', function () { copyText(document.getElementById('rgbVal').textContent, 'RGB'); });
+  document.getElementById('copyHsl').addEventListener('click', function () { copyText(document.getElementById('hslVal').textContent, 'HSL'); });
+  document.getElementById('copyCmyk').addEventListener('click', function () { copyText(document.getElementById('cmykVal').textContent, 'CMYK'); });
+
+  var wrap = document.getElementById('swatches');
+  PRESETS.forEach(function (hex) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch';
+    b.style.background = hex;
+    b.title = hex;
+    b.setAttribute('aria-label', 'Use colour ' + hex);
+    b.addEventListener('click', function () { show(hex); });
+    wrap.appendChild(b);
+  });
+
+  show('#6D28D9');
+})();
+</script>
+</body>
+</html>

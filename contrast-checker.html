@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WCAG Contrast Checker — Colour Contrast Ratio, AA &amp; AAA Pass/Fail</title>
+<meta name="description" content="Free WCAG contrast checker: enter any foreground and background colour to get the exact contrast ratio and AA/AAA pass or fail for normal and large text.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">Colour Design Tools</a>
+  <span>Free tools for designers &amp; developers — no sign-up needed</span>
+</header>
+<main>
+  <p class="back"><a href="index.html">← All colour tools</a></p>
+  <h1>Contrast Checker</h1>
+  <p class="lead">Check whether your text is readable. Enter a text (foreground) colour and a background colour to get the exact WCAG contrast ratio and AA/AAA pass or fail for normal and large text.</p>
+
+  <div class="card">
+    <div class="two-col">
+      <div>
+        <label for="fgPicker">Text (foreground) colour</label>
+        <input type="color" id="fgPicker" value="#0F172A">
+        <label for="fgHex">Foreground HEX</label>
+        <input type="text" id="fgHex" value="#0F172A" maxlength="7" spellcheck="false">
+      </div>
+      <div>
+        <label for="bgPicker">Background colour</label>
+        <input type="color" id="bgPicker" value="#FFFFFF">
+        <label for="bgHex">Background HEX</label>
+        <input type="text" id="bgHex" value="#FFFFFF" maxlength="7" spellcheck="false">
+      </div>
+    </div>
+    <button id="swapBtn" type="button" class="secondary">⇄ Swap foreground &amp; background</button>
+    <div class="result show" id="result" style="margin-top:18px">
+      <div style="background:#FFFFFF;color:#0F172A;border:1px solid #e2e8f0;border-radius:8px;padding:16px" id="sampleBox">
+        <p style="margin:0 0 6px;font-size:18px;font-weight:700" id="sampleNormal">Sample heading text — Aa Bb Cc 123</p>
+        <p style="margin:0;font-size:14px" id="sampleSmall">Sample body text — The quick brown fox jumps over the lazy dog.</p>
+      </div>
+      <p style="margin-top:14px">Contrast ratio</p>
+      <p class="big" id="ratioOut">—</p>
+      <table>
+        <tr><th>Standard</th><th>Normal text</th><th class="num">Large text</th></tr>
+        <tr><td>AA (minimum)</td><td id="aaNormal">—</td><td class="num" id="aaLarge">—</td></tr>
+        <tr><td>AAA (enhanced)</td><td id="aaaNormal">—</td><td class="num" id="aaaLarge">—</td></tr>
+      </table>
+      <p class="hint" id="verdictNote"></p>
+    </div>
+  </div>
+
+  <h2>How it works — the formula</h2>
+  <p>WCAG 2.1 measures contrast from the <strong>relative luminance</strong> of each colour — how bright it looks to the human eye, on a scale from 0 (black) to 1 (white). For each colour channel, the sRGB value is first linearised:</p>
+  <div class="example"><code>if C ≤ 0.03928: C ÷ 12.92 &nbsp;·&nbsp; otherwise: ((C + 0.055) ÷ 1.055) ^ 2.4</code><br><br>
+  <code>L = 0.2126 × R + 0.7152 × G + 0.0722 × B</code> &nbsp;(green counts most because eyes are most sensitive to it)</div>
+  <p>Then the contrast ratio is:</p>
+  <div class="example"><code>ratio = (L1 + 0.05) ÷ (L2 + 0.05)</code> &nbsp;where L1 is the lighter colour and L2 the darker one.</div>
+  <p>The result runs from 1:1 (identical colours) to 21:1 (black on white). WCAG 2.1 requires:</p>
+  <ul>
+    <li><strong>AA normal text:</strong> at least 4.5:1 — body text, buttons, links.</li>
+    <li><strong>AA large text:</strong> at least 3:1 — text 18pt (24px) or larger, or 14pt (18.66px) bold or larger.</li>
+    <li><strong>AAA normal text:</strong> at least 7:1.</li>
+    <li><strong>AAA large text:</strong> at least 4.5:1.</li>
+  </ul>
+
+  <h2>Worked example</h2>
+  <div class="example">
+    <p><strong>Foreground:</strong> <code>#808080</code> (medium grey) on <strong>background:</strong> <code>#FFFFFF</code> (white).</p>
+    <p>Grey's relative luminance is about 0.2159 and white's is 1.0, so the ratio is (1.0 + 0.05) ÷ (0.2159 + 0.05) = 1.05 ÷ 0.2659 ≈ <strong>3.95:1</strong>.</p>
+    <p>That passes AA for large text (needs 3:1) but <strong>fails AA for normal text</strong> (needs 4.5:1). Medium grey body text on white is therefore not accessible — darken it to <code>#767676</code> (4.54:1) or darker to pass. Try both greys above and compare.</p>
+  </div>
+
+  <h2 class="faq">Frequently asked questions</h2>
+  <h3>What is the highest possible contrast ratio?</h3>
+  <p>21:1 — black (#000000) text on white (#FFFFFF), or the reverse. No colour pair can score higher.</p>
+  <h3>What counts as “large text”?</h3>
+  <p>Under WCAG, large text is 18pt (24px) or larger, or 14pt (about 18.66px) bold or larger. Headings usually qualify; body text does not.</p>
+  <h3>Is AA enough, or do I need AAA?</h3>
+  <p>AA is the legal and practical standard almost everywhere — it is what the Web Content Accessibility Guidelines require for conformance, and what most accessibility laws reference. AAA is a higher bar worth aiming for on body text when you can, but it is not required.</p>
+  <h3>Does this checker cover colour blindness?</h3>
+  <p>Not directly. Contrast ratio measures lightness difference, which helps most people with low vision. But never use colour alone to mean something (for example, red = error with no icon or text), because people who cannot tell the colours apart will miss it.</p>
+  <h3>Can I check a colour against a photo or gradient background?</h3>
+  <p>Strictly, no — the WCAG formula compares two solid colours. For text over a photo or gradient, check against the lightest and the darkest part of the background behind the text; the text must pass against both, or add a solid backing behind the text.</p>
+</main>
+<footer>
+  <p><a href="index.html">← Back to all colour tools</a> · Colour Design Tools — everything runs in your browser; nothing you enter leaves your device.</p>
+</footer>
+<script src="tools.js"></script>
+<script>
+(function () {
+  var T = window.ColorTools;
+  var fgPicker = document.getElementById('fgPicker');
+  var bgPicker = document.getElementById('bgPicker');
+  var fgHex = document.getElementById('fgHex');
+  var bgHex = document.getElementById('bgHex');
+  var sampleBox = document.getElementById('sampleBox');
+
+  function mark(el, pass) {
+    el.textContent = pass ? '✓ Pass' : '✗ Fail';
+    el.className = pass ? 'pass' : 'fail';
+  }
+
+  function update() {
+    var fg = T.normalizeHex(fgHex.value);
+    var bg = T.normalizeHex(bgHex.value);
+    if (!fg || !bg) return;
+    var ratio = T.contrastRatio(fg, bg);
+    var v = T.wcagVerdict(ratio);
+    document.getElementById('ratioOut').textContent = ratio.toFixed(2) + ':1';
+    mark(document.getElementById('aaNormal'), v.aaNormal);
+    mark(document.getElementById('aaLarge'), v.aaLarge);
+    mark(document.getElementById('aaaNormal'), v.aaaNormal);
+    mark(document.getElementById('aaaLarge'), v.aaaLarge);
+    sampleBox.style.background = bg;
+    sampleBox.style.color = fg;
+    document.getElementById('verdictNote').textContent =
+      v.aaaNormal ? 'Excellent — passes every WCAG level.' :
+      v.aaNormal ? 'Good — passes AA for all text and AAA for large text.' :
+      v.aaLarge ? 'Usable for large text only — normal body text fails AA. Darken the text or lighten the background.' :
+      'Poor contrast — fails even AA large text. Change one of the colours.';
+  }
+
+  fgPicker.addEventListener('input', function () { fgHex.value = fgPicker.value.toUpperCase(); update(); });
+  bgPicker.addEventListener('input', function () { bgHex.value = bgPicker.value.toUpperCase(); update(); });
+  fgHex.addEventListener('input', function () {
+    var hex = T.normalizeHex(fgHex.value);
+    if (hex) { fgPicker.value = hex; update(); }
+  });
+  bgHex.addEventListener('input', function () {
+    var hex = T.normalizeHex(bgHex.value);
+    if (hex) { bgPicker.value = hex; update(); }
+  });
+  document.getElementById('swapBtn').addEventListener('click', function () {
+    var f = fgHex.value, b = bgHex.value;
+    fgHex.value = b; bgHex.value = f;
+    fgPicker.value = T.normalizeHex(b) || '#FFFFFF';
+    bgPicker.value = T.normalizeHex(f) || '#000000';
+    update();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
